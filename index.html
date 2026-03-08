@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Plan Financiero</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ec4899">
+</head>
+
+<body>
+  <div class="background-blur blur-1"></div>
+  <div class="background-blur blur-2"></div>
+
+  <main class="app-shell">
+
+    <header class="hero">
+      <div>
+        <p class="eyebrow">TU CONTROL FINANCIERO PERSONAL</p>
+        <h1>Mi Plan Financiero</h1>
+        <p class="hero-text">
+          Controla gastos fijos y variables, calcula tu gasto diario ideal, detecta fugas, distingue entre gasto necesario e impulsivo y proyecta tu evolución financiera.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <button id="resetAllBtn" class="btn btn-outline" type="button">
+          Reiniciar datos
+        </button>
+
+        <button id="exportCsvBtn" class="btn btn-primary" type="button">
+          Exportar CSV
+        </button>
+
+        <button id="exportJsonBtn" class="btn btn-outline" type="button">
+          Copia de seguridad
+        </button>
+
+        <button id="importJsonBtn" class="btn btn-outline" type="button">
+          Importar copia
+        </button>
+
+        <input id="importJsonFile" type="file" accept=".json" style="display:none;">
+      </div>
+    </header>
+
+    <section class="grid-3">
+      <article class="card glass">
+        <label for="month">Mes</label>
+        <input id="month" type="month">
+      </article>
+
+      <article class="card glass">
+        <label for="monthlyIncome">Ingresos del mes (€)</label>
+        <input id="monthlyIncome" type="number" min="0" step="0.01">
+      </article>
+
+      <article class="card glass">
+        <label for="savingsGoal">Objetivo de ahorro (€)</label>
+        <input id="savingsGoal" type="number" min="0" step="0.01">
+      </article>
+    </section>
+
+    <section id="mainAlert" class="alert alert-success">
+      <div class="alert-title">Vas bien</div>
+      <div class="alert-text">Tu ritmo de gasto está dentro de lo previsto.</div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card premium-card">
+        <div class="stat-label">Presupuesto variable</div>
+        <div class="stat-value" id="variableBudget">0 €</div>
+        <div class="stat-sub">Ingresos - gastos fijos - ahorro</div>
+      </article>
+
+      <article class="stat-card premium-card">
+        <div class="stat-label">Gastado este mes</div>
+        <div class="stat-value" id="totalVariableSpent">0 €</div>
+        <div class="stat-sub" id="expectedSpentText">Deberías llevar 0 €</div>
+      </article>
+
+      <article class="stat-card premium-card">
+        <div class="stat-label">Dinero restante</div>
+        <div class="stat-value" id="remainingVariable">0 €</div>
+        <div class="stat-sub" id="daysRemainingText">Quedan 0 días</div>
+      </article>
+
+      <article class="stat-card premium-card">
+        <div class="stat-label">Gasto diario ideal</div>
+        <div class="stat-value" id="dailyRecommended">0 €</div>
+        <div class="stat-sub" id="newDailyRecommendedText">Ajustado ahora: 0 €</div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Control diario</h2>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <span>Hoy te queda gastar</span>
+            <strong id="todayRemaining">0 €</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Estado visual</span>
+            <strong id="trafficLightText">🟢 Vas bien</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Instalar como app</h2>
+
+        <p class="muted">
+          Puedes usar esta web como una app en tu móvil y acceder desde un icono en pantalla.
+        </p>
+
+        <button id="installAppBtn" class="btn btn-primary" type="button" style="display:none;">
+          Instalar app
+        </button>
+
+        <div class="soft-note">
+          Si no aparece el botón, abre esta web en Chrome y usa “Añadir a pantalla de inicio”.
+        </div>
+      </article>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Revisión semanal automática</h2>
+
+      <div id="weeklyReminderBox" class="list-area">
+        <div class="empty-state">
+          Aquí aparecerá tu revisión semanal automática.
+        </div>
+      </div>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Recordatorio de mitad de mes</h2>
+
+      <div id="midMonthReminderBox" class="list-area">
+        <div class="empty-state">
+          Cuando llegues a mitad de mes aparecerá aquí una revisión automática.
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Predicción de final de mes</h2>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <span>Gasto estimado total</span>
+            <strong id="projectedMonthSpend">0 €</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Resultado estimado</span>
+            <strong id="projectedMonthResult">Sin datos</strong>
+          </div>
+        </div>
+
+        <div class="soft-note" id="projectedMonthNote">
+          Aún no hay suficientes datos para calcular una previsión fiable.
+        </div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Fugas de dinero detectadas</h2>
+
+        <div id="moneyLeaksBox" class="list-area">
+          <div class="empty-state">Todavía no hay suficientes datos para detectar fugas.</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Gráfico visual del gasto del mes</h2>
+
+        <div class="chart-legend">
+          <span class="legend-item">
+            <span class="legend-color legend-real"></span>
+            Gasto real por día
+          </span>
+          <span class="legend-item">
+            <span class="legend-color legend-ideal"></span>
+            Objetivo diario
+          </span>
+        </div>
+
+        <div id="monthlyChart" class="monthly-chart">
+          <div class="empty-state">Añade gastos para ver el gráfico mensual.</div>
+        </div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Predicción a 3 meses</h2>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <span>Saldo estimado en 1 mes</span>
+            <strong id="forecast1Month">0 €</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Saldo estimado en 3 meses</span>
+            <strong id="forecast3Months">0 €</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Tendencia</span>
+            <strong id="forecastTrend">Sin datos</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Recomendación</span>
+            <strong id="forecastAdvice">Observando...</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Hábitos financieros detectados</h2>
+
+      <div id="habitInsightsBox" class="list-area">
+        <div class="empty-state">Todavía no hay suficientes datos para detectar hábitos.</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Proyección y control</h2>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <span>Gastos fijos</span>
+            <strong id="totalFixed">0 €</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Diferencia vs. lo previsto</span>
+            <strong id="differenceVsExpected">0 €</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Días al ritmo actual</span>
+            <strong id="projectedDaysLeft">Sin datos</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Media diaria real</span>
+            <strong id="realDailyAverage">0 €</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Objetivo de ahorro general</h2>
+
+        <div class="saving-row">
+          <span>Meta</span>
+          <strong id="goalAmount">0 €</strong>
+        </div>
+
+        <div class="saving-row">
+          <span>Ahorro teórico actual</span>
+          <strong id="currentTheoreticalSaving">0 €</strong>
+        </div>
+
+        <div class="progress-bar">
+          <div id="savingsProgressBar" class="progress-fill"></div>
+        </div>
+
+        <p class="muted" id="savingsProgressText">
+          Has cubierto aproximadamente el 0% de tu objetivo de ahorro.
+        </p>
+
+        <div class="soft-note">
+          El objetivo de ahorro se descuenta antes de calcular lo que puedes gastar en variable.
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Gastos fijos</h2>
+
+        <form id="fixedExpenseForm" class="form-grid-fixed">
+          <div>
+            <label for="fixedName">Concepto</label>
+            <input id="fixedName" type="text" placeholder="Ej. Alquiler">
+          </div>
+
+          <div>
+            <label for="fixedAmount">Cantidad (€)</label>
+            <input id="fixedAmount" type="number" min="0" step="0.01" placeholder="0">
+          </div>
+
+          <div class="button-col">
+            <button id="fixedSubmitBtn" class="btn btn-primary" type="submit">Añadir</button>
+          </div>
+
+          <div class="button-col">
+            <button id="fixedClearBtn" class="btn btn-outline" type="button">Limpiar</button>
+          </div>
+        </form>
+
+        <div id="fixedExpensesList" class="list-area"></div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Presupuesto por categorías</h2>
+
+        <form id="categoryBudgetForm" class="form-grid">
+          <div>
+            <label for="budgetCategory">Categoría</label>
+            <select id="budgetCategory"></select>
+          </div>
+
+          <div>
+            <label for="budgetAmount">Presupuesto (€)</label>
+            <input id="budgetAmount" type="number" min="0" step="0.01" placeholder="0">
+          </div>
+
+          <div class="full-width form-actions">
+            <button id="categoryBudgetSubmitBtn" class="btn btn-primary" type="submit">
+              Guardar presupuesto
+            </button>
+            <button id="categoryBudgetClearBtn" class="btn btn-outline" type="button">
+              Limpiar
+            </button>
+          </div>
+        </form>
+
+        <div id="categoryBudgetList" class="list-area"></div>
+      </article>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Registrar gasto variable</h2>
+
+      <form id="variableExpenseForm" class="form-grid">
+        <div>
+          <label for="expenseConcept">Concepto</label>
+          <input id="expenseConcept" type="text" placeholder="Ej. Supermercado">
+        </div>
+
+        <div>
+          <label for="expenseAmount">Cantidad (€)</label>
+          <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0">
+        </div>
+
+        <div>
+          <label for="expenseCategory">Categoría</label>
+          <select id="expenseCategory"></select>
+        </div>
+
+        <div>
+          <label for="expenseDate">Fecha</label>
+          <input id="expenseDate" type="date">
+        </div>
+
+        <div>
+          <label for="expenseType">Tipo de gasto</label>
+          <select id="expenseType">
+            <option value="necesario">Necesario</option>
+            <option value="impulsivo">Impulsivo</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="expenseNeedLevel">Nivel de necesidad</label>
+          <select id="expenseNeedLevel">
+            <option value="alta">Alta</option>
+            <option value="media">Media</option>
+            <option value="baja">Baja</option>
+          </select>
+        </div>
+
+        <div class="full-width">
+          <label for="expenseNotes">Notas</label>
+          <input id="expenseNotes" type="text" placeholder="Opcional">
+        </div>
+
+        <div class="full-width form-actions">
+          <button id="variableSubmitBtn" class="btn btn-primary" type="submit">Añadir gasto</button>
+          <button id="variableClearBtn" class="btn btn-outline" type="button">Limpiar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Objetivos de ahorro</h2>
+
+      <form id="savingsTargetForm" class="form-grid">
+        <div>
+          <label for="targetName">Meta</label>
+          <input id="targetName" type="text" placeholder="Ej. Fondo de emergencia">
+        </div>
+
+        <div>
+          <label for="targetAmount">Cantidad objetivo (€)</label>
+          <input id="targetAmount" type="number" min="0" step="0.01" placeholder="0">
+        </div>
+
+        <div>
+          <label for="targetSaved">Ahorrado hasta ahora (€)</label>
+          <input id="targetSaved" type="number" min="0" step="0.01" placeholder="0">
+        </div>
+
+        <div>
+          <label for="targetDeadline">Fecha objetivo</label>
+          <input id="targetDeadline" type="date">
+        </div>
+
+        <div>
+          <label style="display:flex;align-items:center;gap:10px;">
+            <input id="targetAutoAssign" type="checkbox" style="width:auto;">
+            Participa en reparto automático
+          </label>
+        </div>
+
+        <div>
+          <label for="targetPercentage">Porcentaje asignado (%)</label>
+          <input id="targetPercentage" type="number" min="0" max="100" step="1" placeholder="0">
+        </div>
+
+        <div class="full-width form-actions">
+          <button id="savingsTargetSubmitBtn" class="btn btn-primary" type="submit">
+            Guardar meta
+          </button>
+          <button id="savingsTargetClearBtn" class="btn btn-outline" type="button">
+            Limpiar
+          </button>
+        </div>
+      </form>
+
+      <div class="soft-note" id="savingsTargetDistributionInfo">
+        Si activas varias metas automáticas, sus porcentajes deben sumar exactamente 100%.
+      </div>
+
+      <div id="savingsTargetsList" class="list-area">
+        <div class="empty-state">Todavía no has creado objetivos de ahorro.</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Resumen por tipo de gasto</h2>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <span>Gasto necesario</span>
+            <strong id="necessarySpend">0 €</strong>
+          </div>
+
+          <div class="info-box">
+            <span>Gasto impulsivo</span>
+            <strong id="impulsiveSpend">0 €</strong>
+          </div>
+
+          <div class="info-box">
+            <span>% necesario</span>
+            <strong id="necessaryPercent">0%</strong>
+          </div>
+
+          <div class="info-box">
+            <span>% impulsivo</span>
+            <strong id="impulsivePercent">0%</strong>
+          </div>
+        </div>
+
+        <div class="soft-note" id="spendTypeConclusion">
+          Aquí verás si tu gasto del mes está siendo más consciente o más impulsivo.
+        </div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Ritmo diario</h2>
+
+        <div class="daily-summary">
+          <div class="daily-pill">
+            <span>Objetivo diario</span>
+            <strong id="dailyGoalPill">0 €</strong>
+          </div>
+
+          <div class="daily-pill">
+            <span>Media real</span>
+            <strong id="dailyRealPill">0 €</strong>
+          </div>
+        </div>
+
+        <div id="dailyBars" class="daily-bars"></div>
+      </article>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Cierre mensual automático</h2>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span>Ingresos del mes</span>
+          <strong id="monthlyClosingIncome">0 €</strong>
+        </div>
+
+        <div class="info-box">
+          <span>Gasto total del mes</span>
+          <strong id="monthlyClosingSpent">0 €</strong>
+        </div>
+
+        <div class="info-box">
+          <span>Ahorro real</span>
+          <strong id="monthlyClosingSaved">0 €</strong>
+        </div>
+
+        <div class="info-box">
+          <span>Estado final</span>
+          <strong id="monthlyClosingStatus">Sin datos</strong>
+        </div>
+      </div>
+
+      <div class="list-area" style="margin-top:16px;">
+        <div class="habit-item">
+          <div class="habit-title">Resumen del mes</div>
+          <div class="habit-text" id="monthlyClosingSummary">
+            Aquí aparecerá un resumen automático de tu mes.
+          </div>
+        </div>
+
+        <div class="habit-item">
+          <div class="habit-title">Categoría con más gasto</div>
+          <div class="habit-text" id="monthlyTopCategory">
+            Todavía no hay suficiente información.
+          </div>
+        </div>
+
+        <div class="habit-item">
+          <div class="habit-title">Recomendación para el próximo mes</div>
+          <div class="habit-text" id="monthlyClosingAdvice">
+            Aquí aparecerá una recomendación automática.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Gestión de mes</h2>
+
+        <div class="form-actions">
+          <button id="closeMonthBtn" class="btn btn-primary" type="button">
+            Cerrar mes y empezar uno nuevo
+          </button>
+
+          <button id="downloadHistoryBtn" class="btn btn-outline" type="button">
+            Descargar historial mensual
+          </button>
+        </div>
+
+        <div class="soft-note">
+          Al cerrar el mes se guardará un resumen automático y se preparará el siguiente mes sin borrar tu historial archivado.
+        </div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Histórico mensual archivado</h2>
+        <div id="monthlyArchiveList" class="list-area">
+          <div class="empty-state">Todavía no has archivado ningún mes.</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Evolución de meses archivados</h2>
+
+      <div class="chart-legend">
+        <span class="legend-item">
+          <span class="legend-color legend-real"></span>
+          Gasto total
+        </span>
+        <span class="legend-item">
+          <span class="legend-color legend-ideal"></span>
+          Ahorro real
+        </span>
+      </div>
+
+      <div id="archiveEvolutionChart" class="monthly-chart">
+        <div class="empty-state">Todavía no hay suficientes meses archivados.</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Distribución por categorías</h2>
+        <div id="categorySummary" class="category-summary"></div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Historial de gastos variables del mes</h2>
+        <div id="variableExpensesList" class="list-area"></div>
+      </article>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Qué incluye esta versión</h2>
+
+      <div class="features-grid">
+        <div class="feature-item">Ingresos mensuales</div>
+        <div class="feature-item">Objetivo de ahorro</div>
+        <div class="feature-item">Gastos fijos editables</div>
+        <div class="feature-item">Gastos variables editables</div>
+        <div class="feature-item">Presupuesto variable automático</div>
+        <div class="feature-item">Cálculo de gasto diario ideal</div>
+        <div class="feature-item">Hoy te queda gastar</div>
+        <div class="feature-item">Semáforo financiero</div>
+        <div class="feature-item">Predicción a final de mes</div>
+        <div class="feature-item">Detección de fugas</div>
+        <div class="feature-item">Gasto necesario vs impulsivo</div>
+        <div class="feature-item">Días al ritmo actual</div>
+        <div class="feature-item">Gráfico visual mensual</div>
+        <div class="feature-item">Predicción a 3 meses</div>
+        <div class="feature-item">Hábitos financieros detectados</div>
+        <div class="feature-item">Revisión semanal automática</div>
+        <div class="feature-item">Recordatorio de mitad de mes</div>
+        <div class="feature-item">Presupuesto por categorías</div>
+        <div class="feature-item">Objetivos de ahorro por porcentaje</div>
+        <div class="feature-item">Cierre mensual automático</div>
+        <div class="feature-item">Histórico mensual archivado</div>
+        <div class="feature-item">Evolución de varios meses</div>
+        <div class="feature-item">Exportar CSV</div>
+        <div class="feature-item">Copia de seguridad JSON</div>
+        <div class="feature-item">Instalable como app</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
