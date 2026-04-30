@@ -1,646 +1,801 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mi Plan Financiero</title>
+  <meta name="theme-color" content="#ec4899" />
+  <style>
+    :root {
+      --bg: #fff7fb;
+      --bg2: #fdf2f8;
+      --card: rgba(255, 255, 255, 0.86);
+      --text: #2b1623;
+      --muted: #806374;
+      --primary: #ec4899;
+      --primary-dark: #be185d;
+      --soft: #fce7f3;
+      --green: #16a34a;
+      --yellow: #ca8a04;
+      --red: #dc2626;
+      --border: rgba(236, 72, 153, 0.18);
+      --shadow: 0 24px 70px rgba(190, 24, 93, 0.16);
+      --radius: 24px;
+    }
 
-  <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#ec4899">
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, #fbcfe8 0, transparent 34%),
+        radial-gradient(circle at 90% 20%, #ddd6fe 0, transparent 28%),
+        linear-gradient(135deg, var(--bg), #ffffff 55%, var(--bg2));
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-start;
+      padding: 32px;
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      background: rgba(255,255,255,0.72);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+    }
+
+    h1 { margin: 0; font-size: clamp(34px, 5vw, 56px); line-height: 1; }
+    h2 { margin: 0 0 18px; font-size: 22px; }
+    h3 { margin: 0 0 10px; font-size: 16px; }
+    p { line-height: 1.55; }
+
+    .hero-text { max-width: 760px; color: var(--muted); font-size: 17px; }
+
+    .hero-actions, .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+    .btn-outline { background: white; color: var(--primary-dark); border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+
+    .grid-2, .grid-3, .stats-grid {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card, .stat-card, .alert {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: 0 14px 40px rgba(190, 24, 93, 0.10);
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .premium-card { background: rgba(255,255,255,0.88); }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 13px;
+      font-size: 16px;
+      color: var(--text);
+      background: white;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(236,72,153,0.12); }
+
+    .alert { margin-bottom: 18px; }
+    .alert-title { font-weight: 950; font-size: 19px; margin-bottom: 4px; }
+    .alert-text { color: var(--muted); }
+    .alert-success { border-color: rgba(22, 163, 74, 0.22); }
+    .alert-warning { border-color: rgba(202, 138, 4, 0.26); }
+    .alert-danger { border-color: rgba(220, 38, 38, 0.26); }
+
+    .stat-label, .info-box span, .saving-row span, .muted, .stat-sub { color: var(--muted); }
+    .stat-label { font-size: 13px; font-weight: 900; }
+    .stat-value { font-size: clamp(24px, 3vw, 34px); font-weight: 950; margin: 6px 0; }
+    .stat-sub { font-size: 13px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-box, .daily-pill, .habit-item, .list-item, .soft-note {
+      background: linear-gradient(135deg, #fff, #fdf2f8);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .info-box span, .daily-pill span { display: block; font-size: 12px; font-weight: 800; margin-bottom: 7px; }
+    .info-box strong, .daily-pill strong { font-size: 20px; }
+
+    .soft-note { color: var(--muted); margin-top: 14px; font-size: 14px; }
+
+    .form-grid, .form-grid-fixed {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    .form-grid-fixed { grid-template-columns: 2fr 1fr auto auto; }
+    .full-width { grid-column: 1 / -1; }
+
+    .list-area { display: grid; gap: 10px; }
+    .empty-state { color: var(--muted); padding: 14px; border-radius: 18px; background: #fff; border: 1px dashed var(--border); }
+
+    .list-item {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .item-title { font-weight: 900; }
+    .item-meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .item-actions { display: flex; gap: 8px; }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .progress-bar { height: 14px; background: #fce7f3; border-radius: 99px; overflow: hidden; margin: 14px 0; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius: 99px; transition: width 0.2s ease; }
+    .saving-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+
+    .category-summary { display: grid; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 130px 1fr 80px; gap: 10px; align-items: center; }
+    .bar-track { height: 13px; background: #fce7f3; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #f472b6, #be185d); border-radius: 99px; }
+
+    .monthly-chart {
+      display: flex;
+      gap: 6px;
+      align-items: end;
+      min-height: 180px;
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: white;
+      overflow-x: auto;
+    }
+    .day-col { min-width: 20px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .day-bar { width: 13px; border-radius: 99px 99px 0 0; background: linear-gradient(180deg, #ec4899, #be185d); min-height: 2px; }
+    .day-label { font-size: 10px; color: var(--muted); }
+    .chart-legend { display: flex; gap: 12px; margin-bottom: 12px; color: var(--muted); font-size: 13px; }
+    .legend-color { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; background: var(--primary); }
+
+    .features-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .feature-item { padding: 12px; border-radius: 16px; background: #fff; border: 1px solid var(--border); color: var(--muted); font-weight: 700; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2b1623;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 10;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 880px) {
+      .hero { flex-direction: column; padding: 24px; }
+      .grid-2, .grid-3, .stats-grid, .features-grid { grid-template-columns: 1fr; }
+      .form-grid, .form-grid-fixed { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .list-item { align-items: flex-start; flex-direction: column; }
+      .bar-row { grid-template-columns: 90px 1fr 70px; }
+    }
+  </style>
 </head>
-
 <body>
-  <div class="background-blur blur-1"></div>
-  <div class="background-blur blur-2"></div>
-
   <main class="app-shell">
-
     <header class="hero">
       <div>
         <p class="eyebrow">TU CONTROL FINANCIERO PERSONAL</p>
         <h1>Mi Plan Financiero</h1>
-        <p class="hero-text">
-          Controla gastos fijos y variables, calcula tu gasto diario ideal, detecta fugas, distingue entre gasto necesario e impulsivo y proyecta tu evolución financiera.
-        </p>
+        <p class="hero-text">Controla ingresos, gastos fijos, gastos variables, ahorro, fugas de dinero y gasto diario recomendado. Todo se guarda automáticamente en este navegador.</p>
       </div>
-
       <div class="hero-actions">
-        <button id="resetAllBtn" class="btn btn-outline" type="button">
-          Reiniciar datos
-        </button>
-
-        <button id="exportCsvBtn" class="btn btn-primary" type="button">
-          Exportar CSV
-        </button>
-
-        <button id="exportJsonBtn" class="btn btn-outline" type="button">
-          Copia de seguridad
-        </button>
-
-        <button id="importJsonBtn" class="btn btn-outline" type="button">
-          Importar copia
-        </button>
-
-        <input id="importJsonFile" type="file" accept=".json" style="display:none;">
+        <button id="resetAllBtn" class="btn btn-outline" type="button">Reiniciar datos</button>
+        <button id="exportCsvBtn" class="btn btn-primary" type="button">Exportar CSV</button>
+        <button id="exportJsonBtn" class="btn btn-outline" type="button">Copia JSON</button>
+        <button id="importJsonBtn" class="btn btn-outline" type="button">Importar JSON</button>
+        <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
       </div>
     </header>
 
     <section class="grid-3">
-      <article class="card glass">
-        <label for="month">Mes</label>
-        <input id="month" type="month">
-      </article>
-
-      <article class="card glass">
-        <label for="monthlyIncome">Ingresos del mes (€)</label>
-        <input id="monthlyIncome" type="number" min="0" step="0.01">
-      </article>
-
-      <article class="card glass">
-        <label for="savingsGoal">Objetivo de ahorro (€)</label>
-        <input id="savingsGoal" type="number" min="0" step="0.01">
-      </article>
+      <article class="card"><label for="month">Mes</label><input id="month" type="month"></article>
+      <article class="card"><label for="monthlyIncome">Ingresos del mes (€)</label><input id="monthlyIncome" type="number" min="0" step="0.01" placeholder="0"></article>
+      <article class="card"><label for="savingsGoal">Objetivo de ahorro del mes (€)</label><input id="savingsGoal" type="number" min="0" step="0.01" placeholder="0"></article>
     </section>
 
     <section id="mainAlert" class="alert alert-success">
-      <div class="alert-title">Vas bien</div>
-      <div class="alert-text">Tu ritmo de gasto está dentro de lo previsto.</div>
+      <div id="mainAlertTitle" class="alert-title">Empieza registrando tus datos</div>
+      <div id="mainAlertText" class="alert-text">Añade ingresos, gastos fijos y gastos variables. La app calculará automáticamente cuánto puedes gastar al día.</div>
     </section>
 
     <section class="stats-grid">
-      <article class="stat-card premium-card">
-        <div class="stat-label">Presupuesto variable</div>
-        <div class="stat-value" id="variableBudget">0 €</div>
-        <div class="stat-sub">Ingresos - gastos fijos - ahorro</div>
-      </article>
-
-      <article class="stat-card premium-card">
-        <div class="stat-label">Gastado este mes</div>
-        <div class="stat-value" id="totalVariableSpent">0 €</div>
-        <div class="stat-sub" id="expectedSpentText">Deberías llevar 0 €</div>
-      </article>
-
-      <article class="stat-card premium-card">
-        <div class="stat-label">Dinero restante</div>
-        <div class="stat-value" id="remainingVariable">0 €</div>
-        <div class="stat-sub" id="daysRemainingText">Quedan 0 días</div>
-      </article>
-
-      <article class="stat-card premium-card">
-        <div class="stat-label">Gasto diario ideal</div>
-        <div class="stat-value" id="dailyRecommended">0 €</div>
-        <div class="stat-sub" id="newDailyRecommendedText">Ajustado ahora: 0 €</div>
-      </article>
+      <article class="stat-card"><div class="stat-label">Presupuesto variable</div><div class="stat-value" id="variableBudget">0,00 €</div><div class="stat-sub">Ingresos - gastos fijos - ahorro</div></article>
+      <article class="stat-card"><div class="stat-label">Gastado este mes</div><div class="stat-value" id="totalVariableSpent">0,00 €</div><div class="stat-sub" id="expectedSpentText">Deberías llevar 0,00 €</div></article>
+      <article class="stat-card"><div class="stat-label">Dinero restante</div><div class="stat-value" id="remainingVariable">0,00 €</div><div class="stat-sub" id="daysRemainingText">Quedan 0 días</div></article>
+      <article class="stat-card"><div class="stat-label">Gasto diario recomendado</div><div class="stat-value" id="dailyRecommended">0,00 €</div><div class="stat-sub" id="newDailyRecommendedText">Ajustado desde hoy</div></article>
     </section>
 
     <section class="grid-2">
       <article class="card premium-card">
-        <h2>Control diario</h2>
-
+        <h2>Calculadora rápida de gasto diario</h2>
         <div class="info-grid">
-          <div class="info-box">
-            <span>Hoy te queda gastar</span>
-            <strong id="todayRemaining">0 €</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Estado visual</span>
-            <strong id="trafficLightText">🟢 Vas bien</strong>
-          </div>
+          <div class="info-box"><span>Hoy puedes gastar</span><strong id="todayRemaining">0,00 €</strong></div>
+          <div class="info-box"><span>Estado visual</span><strong id="trafficLightText">🟢 Sin datos</strong></div>
         </div>
+        <div class="soft-note" id="dailyExplanation">Cuando añadas tus gastos fijos y variables, aquí aparecerá tu cantidad diaria realista.</div>
       </article>
 
       <article class="card premium-card">
-        <h2>Instalar como app</h2>
-
-        <p class="muted">
-          Puedes usar esta web como una app en tu móvil y acceder desde un icono en pantalla.
-        </p>
-
-        <button id="installAppBtn" class="btn btn-primary" type="button" style="display:none;">
-          Instalar app
-        </button>
-
-        <div class="soft-note">
-          Si no aparece el botón, abre esta web en Chrome y usa “Añadir a pantalla de inicio”.
-        </div>
-      </article>
-    </section>
-
-    <section class="card premium-card">
-      <h2>Revisión semanal automática</h2>
-
-      <div id="weeklyReminderBox" class="list-area">
-        <div class="empty-state">
-          Aquí aparecerá tu revisión semanal automática.
-        </div>
-      </div>
-    </section>
-
-    <section class="card premium-card">
-      <h2>Recordatorio de mitad de mes</h2>
-
-      <div id="midMonthReminderBox" class="list-area">
-        <div class="empty-state">
-          Cuando llegues a mitad de mes aparecerá aquí una revisión automática.
-        </div>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <article class="card premium-card">
-        <h2>Predicción de final de mes</h2>
-
-        <div class="info-grid">
-          <div class="info-box">
-            <span>Gasto estimado total</span>
-            <strong id="projectedMonthSpend">0 €</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Resultado estimado</span>
-            <strong id="projectedMonthResult">Sin datos</strong>
-          </div>
-        </div>
-
-        <div class="soft-note" id="projectedMonthNote">
-          Aún no hay suficientes datos para calcular una previsión fiable.
-        </div>
-      </article>
-
-      <article class="card premium-card">
-        <h2>Fugas de dinero detectadas</h2>
-
-        <div id="moneyLeaksBox" class="list-area">
-          <div class="empty-state">Todavía no hay suficientes datos para detectar fugas.</div>
-        </div>
-      </article>
-    </section>
-
-    <section class="grid-2">
-      <article class="card premium-card">
-        <h2>Gráfico visual del gasto del mes</h2>
-
-        <div class="chart-legend">
-          <span class="legend-item">
-            <span class="legend-color legend-real"></span>
-            Gasto real por día
-          </span>
-          <span class="legend-item">
-            <span class="legend-color legend-ideal"></span>
-            Objetivo diario
-          </span>
-        </div>
-
-        <div id="monthlyChart" class="monthly-chart">
-          <div class="empty-state">Añade gastos para ver el gráfico mensual.</div>
-        </div>
-      </article>
-
-      <article class="card premium-card">
-        <h2>Predicción a 3 meses</h2>
-
-        <div class="info-grid">
-          <div class="info-box">
-            <span>Saldo estimado en 1 mes</span>
-            <strong id="forecast1Month">0 €</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Saldo estimado en 3 meses</span>
-            <strong id="forecast3Months">0 €</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Tendencia</span>
-            <strong id="forecastTrend">Sin datos</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Recomendación</span>
-            <strong id="forecastAdvice">Observando...</strong>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section class="card premium-card">
-      <h2>Hábitos financieros detectados</h2>
-
-      <div id="habitInsightsBox" class="list-area">
-        <div class="empty-state">Todavía no hay suficientes datos para detectar hábitos.</div>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <article class="card premium-card">
-        <h2>Proyección y control</h2>
-
-        <div class="info-grid">
-          <div class="info-box">
-            <span>Gastos fijos</span>
-            <strong id="totalFixed">0 €</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Diferencia vs. lo previsto</span>
-            <strong id="differenceVsExpected">0 €</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Días al ritmo actual</span>
-            <strong id="projectedDaysLeft">Sin datos</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Media diaria real</span>
-            <strong id="realDailyAverage">0 €</strong>
-          </div>
-        </div>
-      </article>
-
-      <article class="card premium-card">
-        <h2>Objetivo de ahorro general</h2>
-
-        <div class="saving-row">
-          <span>Meta</span>
-          <strong id="goalAmount">0 €</strong>
-        </div>
-
-        <div class="saving-row">
-          <span>Ahorro teórico actual</span>
-          <strong id="currentTheoreticalSaving">0 €</strong>
-        </div>
-
-        <div class="progress-bar">
-          <div id="savingsProgressBar" class="progress-fill"></div>
-        </div>
-
-        <p class="muted" id="savingsProgressText">
-          Has cubierto aproximadamente el 0% de tu objetivo de ahorro.
-        </p>
-
-        <div class="soft-note">
-          El objetivo de ahorro se descuenta antes de calcular lo que puedes gastar en variable.
-        </div>
+        <h2>Instalar en el móvil</h2>
+        <p class="muted">Súbelo a GitHub Pages, abre la dirección desde el móvil y usa “Añadir a pantalla de inicio”.</p>
+        <div class="soft-note">Los datos se guardan en el navegador de cada dispositivo. Para pasar datos entre ordenador y móvil, usa Copia JSON e Importar JSON.</div>
       </article>
     </section>
 
     <section class="grid-2">
       <article class="card premium-card">
         <h2>Gastos fijos</h2>
-
         <form id="fixedExpenseForm" class="form-grid-fixed">
-          <div>
-            <label for="fixedName">Concepto</label>
-            <input id="fixedName" type="text" placeholder="Ej. Alquiler">
-          </div>
-
-          <div>
-            <label for="fixedAmount">Cantidad (€)</label>
-            <input id="fixedAmount" type="number" min="0" step="0.01" placeholder="0">
-          </div>
-
-          <div class="button-col">
-            <button id="fixedSubmitBtn" class="btn btn-primary" type="submit">Añadir</button>
-          </div>
-
-          <div class="button-col">
-            <button id="fixedClearBtn" class="btn btn-outline" type="button">Limpiar</button>
-          </div>
+          <div><label for="fixedName">Concepto</label><input id="fixedName" type="text" placeholder="Ej. Alquiler"></div>
+          <div><label for="fixedAmount">Cantidad (€)</label><input id="fixedAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+          <button class="btn btn-primary" type="submit">Añadir</button>
+          <button id="fixedClearBtn" class="btn btn-outline" type="button">Limpiar</button>
         </form>
-
-        <div id="fixedExpensesList" class="list-area"></div>
+        <div id="fixedExpensesList" class="list-area" style="margin-top:16px;"></div>
       </article>
 
       <article class="card premium-card">
         <h2>Presupuesto por categorías</h2>
-
         <form id="categoryBudgetForm" class="form-grid">
-          <div>
-            <label for="budgetCategory">Categoría</label>
-            <select id="budgetCategory"></select>
-          </div>
-
-          <div>
-            <label for="budgetAmount">Presupuesto (€)</label>
-            <input id="budgetAmount" type="number" min="0" step="0.01" placeholder="0">
-          </div>
-
-          <div class="full-width form-actions">
-            <button id="categoryBudgetSubmitBtn" class="btn btn-primary" type="submit">
-              Guardar presupuesto
-            </button>
-            <button id="categoryBudgetClearBtn" class="btn btn-outline" type="button">
-              Limpiar
-            </button>
-          </div>
+          <div><label for="budgetCategory">Categoría</label><select id="budgetCategory"></select></div>
+          <div><label for="budgetAmount">Presupuesto (€)</label><input id="budgetAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+          <div class="full-width form-actions"><button class="btn btn-primary" type="submit">Guardar presupuesto</button><button id="categoryBudgetClearBtn" class="btn btn-outline" type="button">Limpiar</button></div>
         </form>
-
-        <div id="categoryBudgetList" class="list-area"></div>
+        <div id="categoryBudgetList" class="list-area" style="margin-top:16px;"></div>
       </article>
     </section>
 
     <section class="card premium-card">
       <h2>Registrar gasto variable</h2>
-
       <form id="variableExpenseForm" class="form-grid">
-        <div>
-          <label for="expenseConcept">Concepto</label>
-          <input id="expenseConcept" type="text" placeholder="Ej. Supermercado">
-        </div>
-
-        <div>
-          <label for="expenseAmount">Cantidad (€)</label>
-          <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0">
-        </div>
-
-        <div>
-          <label for="expenseCategory">Categoría</label>
-          <select id="expenseCategory"></select>
-        </div>
-
-        <div>
-          <label for="expenseDate">Fecha</label>
-          <input id="expenseDate" type="date">
-        </div>
-
-        <div>
-          <label for="expenseType">Tipo de gasto</label>
-          <select id="expenseType">
-            <option value="necesario">Necesario</option>
-            <option value="impulsivo">Impulsivo</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="expenseNeedLevel">Nivel de necesidad</label>
-          <select id="expenseNeedLevel">
-            <option value="alta">Alta</option>
-            <option value="media">Media</option>
-            <option value="baja">Baja</option>
-          </select>
-        </div>
-
-        <div class="full-width">
-          <label for="expenseNotes">Notas</label>
-          <input id="expenseNotes" type="text" placeholder="Opcional">
-        </div>
-
-        <div class="full-width form-actions">
-          <button id="variableSubmitBtn" class="btn btn-primary" type="submit">Añadir gasto</button>
-          <button id="variableClearBtn" class="btn btn-outline" type="button">Limpiar</button>
-        </div>
+        <div><label for="expenseConcept">Concepto</label><input id="expenseConcept" type="text" placeholder="Ej. Supermercado"></div>
+        <div><label for="expenseAmount">Cantidad (€)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label for="expenseCategory">Categoría</label><select id="expenseCategory"></select></div>
+        <div><label for="expenseDate">Fecha</label><input id="expenseDate" type="date"></div>
+        <div><label for="expenseType">Tipo de gasto</label><select id="expenseType"><option value="necesario">Necesario</option><option value="impulsivo">Impulsivo</option></select></div>
+        <div><label for="expenseNeedLevel">Nivel de necesidad</label><select id="expenseNeedLevel"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></div>
+        <div class="full-width"><label for="expenseNotes">Notas</label><input id="expenseNotes" type="text" placeholder="Opcional"></div>
+        <div class="full-width form-actions"><button class="btn btn-primary" type="submit">Añadir gasto</button><button id="variableClearBtn" class="btn btn-outline" type="button">Limpiar</button></div>
       </form>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Proyección y control</h2>
+        <div class="info-grid">
+          <div class="info-box"><span>Gastos fijos</span><strong id="totalFixed">0,00 €</strong></div>
+          <div class="info-box"><span>Diferencia vs. ritmo previsto</span><strong id="differenceVsExpected">0,00 €</strong></div>
+          <div class="info-box"><span>Días al ritmo actual</span><strong id="projectedDaysLeft">Sin datos</strong></div>
+          <div class="info-box"><span>Media diaria real</span><strong id="realDailyAverage">0,00 €</strong></div>
+        </div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Objetivo de ahorro general</h2>
+        <div class="saving-row"><span>Meta</span><strong id="goalAmount">0,00 €</strong></div>
+        <div class="saving-row"><span>Ahorro teórico actual</span><strong id="currentTheoreticalSaving">0,00 €</strong></div>
+        <div class="progress-bar"><div id="savingsProgressBar" class="progress-fill"></div></div>
+        <p class="muted" id="savingsProgressText">Has cubierto aproximadamente el 0% de tu objetivo.</p>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card">
+        <h2>Predicción de final de mes</h2>
+        <div class="info-grid">
+          <div class="info-box"><span>Gasto estimado total</span><strong id="projectedMonthSpend">0,00 €</strong></div>
+          <div class="info-box"><span>Resultado estimado</span><strong id="projectedMonthResult">Sin datos</strong></div>
+        </div>
+        <div class="soft-note" id="projectedMonthNote">Aún no hay suficientes datos para calcular una previsión fiable.</div>
+      </article>
+
+      <article class="card premium-card">
+        <h2>Resumen por tipo de gasto</h2>
+        <div class="info-grid">
+          <div class="info-box"><span>Necesario</span><strong id="necessarySpend">0,00 €</strong></div>
+          <div class="info-box"><span>Impulsivo</span><strong id="impulsiveSpend">0,00 €</strong></div>
+          <div class="info-box"><span>% necesario</span><strong id="necessaryPercent">0%</strong></div>
+          <div class="info-box"><span>% impulsivo</span><strong id="impulsivePercent">0%</strong></div>
+        </div>
+        <div class="soft-note" id="spendTypeConclusion">Aquí verás si tu gasto del mes está siendo consciente o impulsivo.</div>
+      </article>
+    </section>
+
+    <section class="card premium-card">
+      <h2>Gráfico visual del gasto del mes</h2>
+      <div id="monthlyChart" class="monthly-chart"><div class="empty-state">Añade gastos para ver el gráfico mensual.</div></div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card premium-card"><h2>Distribución por categorías</h2><div id="categorySummary" class="category-summary"></div></article>
+      <article class="card premium-card"><h2>Historial de gastos variables</h2><div id="variableExpensesList" class="list-area"></div></article>
     </section>
 
     <section class="card premium-card">
       <h2>Objetivos de ahorro</h2>
-
       <form id="savingsTargetForm" class="form-grid">
-        <div>
-          <label for="targetName">Meta</label>
-          <input id="targetName" type="text" placeholder="Ej. Fondo de emergencia">
-        </div>
-
-        <div>
-          <label for="targetAmount">Cantidad objetivo (€)</label>
-          <input id="targetAmount" type="number" min="0" step="0.01" placeholder="0">
-        </div>
-
-        <div>
-          <label for="targetSaved">Ahorrado hasta ahora (€)</label>
-          <input id="targetSaved" type="number" min="0" step="0.01" placeholder="0">
-        </div>
-
-        <div>
-          <label for="targetDeadline">Fecha objetivo</label>
-          <input id="targetDeadline" type="date">
-        </div>
-
-        <div>
-          <label style="display:flex;align-items:center;gap:10px;">
-            <input id="targetAutoAssign" type="checkbox" style="width:auto;">
-            Participa en reparto automático
-          </label>
-        </div>
-
-        <div>
-          <label for="targetPercentage">Porcentaje asignado (%)</label>
-          <input id="targetPercentage" type="number" min="0" max="100" step="1" placeholder="0">
-        </div>
-
-        <div class="full-width form-actions">
-          <button id="savingsTargetSubmitBtn" class="btn btn-primary" type="submit">
-            Guardar meta
-          </button>
-          <button id="savingsTargetClearBtn" class="btn btn-outline" type="button">
-            Limpiar
-          </button>
-        </div>
+        <div><label for="targetName">Meta</label><input id="targetName" type="text" placeholder="Ej. Fondo de emergencia"></div>
+        <div><label for="targetAmount">Cantidad objetivo (€)</label><input id="targetAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label for="targetSaved">Ahorrado hasta ahora (€)</label><input id="targetSaved" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label for="targetDeadline">Fecha objetivo</label><input id="targetDeadline" type="date"></div>
+        <div class="full-width form-actions"><button class="btn btn-primary" type="submit">Guardar meta</button><button id="savingsTargetClearBtn" class="btn btn-outline" type="button">Limpiar</button></div>
       </form>
-
-      <div class="soft-note" id="savingsTargetDistributionInfo">
-        Si activas varias metas automáticas, sus porcentajes deben sumar exactamente 100%.
-      </div>
-
-      <div id="savingsTargetsList" class="list-area">
-        <div class="empty-state">Todavía no has creado objetivos de ahorro.</div>
-      </div>
+      <div id="savingsTargetsList" class="list-area" style="margin-top:16px;"></div>
     </section>
 
     <section class="grid-2">
       <article class="card premium-card">
-        <h2>Resumen por tipo de gasto</h2>
-
+        <h2>Cierre mensual</h2>
         <div class="info-grid">
-          <div class="info-box">
-            <span>Gasto necesario</span>
-            <strong id="necessarySpend">0 €</strong>
-          </div>
-
-          <div class="info-box">
-            <span>Gasto impulsivo</span>
-            <strong id="impulsiveSpend">0 €</strong>
-          </div>
-
-          <div class="info-box">
-            <span>% necesario</span>
-            <strong id="necessaryPercent">0%</strong>
-          </div>
-
-          <div class="info-box">
-            <span>% impulsivo</span>
-            <strong id="impulsivePercent">0%</strong>
-          </div>
+          <div class="info-box"><span>Ingresos</span><strong id="monthlyClosingIncome">0,00 €</strong></div>
+          <div class="info-box"><span>Gasto total</span><strong id="monthlyClosingSpent">0,00 €</strong></div>
+          <div class="info-box"><span>Ahorro real</span><strong id="monthlyClosingSaved">0,00 €</strong></div>
+          <div class="info-box"><span>Estado final</span><strong id="monthlyClosingStatus">Sin datos</strong></div>
         </div>
-
-        <div class="soft-note" id="spendTypeConclusion">
-          Aquí verás si tu gasto del mes está siendo más consciente o más impulsivo.
-        </div>
+        <div class="form-actions" style="margin-top:16px;"><button id="closeMonthBtn" class="btn btn-primary" type="button">Cerrar mes y empezar otro</button><button id="downloadHistoryBtn" class="btn btn-outline" type="button">Descargar historial</button></div>
       </article>
 
-      <article class="card premium-card">
-        <h2>Ritmo diario</h2>
-
-        <div class="daily-summary">
-          <div class="daily-pill">
-            <span>Objetivo diario</span>
-            <strong id="dailyGoalPill">0 €</strong>
-          </div>
-
-          <div class="daily-pill">
-            <span>Media real</span>
-            <strong id="dailyRealPill">0 €</strong>
-          </div>
-        </div>
-
-        <div id="dailyBars" class="daily-bars"></div>
-      </article>
-    </section>
-
-    <section class="card premium-card">
-      <h2>Cierre mensual automático</h2>
-
-      <div class="info-grid">
-        <div class="info-box">
-          <span>Ingresos del mes</span>
-          <strong id="monthlyClosingIncome">0 €</strong>
-        </div>
-
-        <div class="info-box">
-          <span>Gasto total del mes</span>
-          <strong id="monthlyClosingSpent">0 €</strong>
-        </div>
-
-        <div class="info-box">
-          <span>Ahorro real</span>
-          <strong id="monthlyClosingSaved">0 €</strong>
-        </div>
-
-        <div class="info-box">
-          <span>Estado final</span>
-          <strong id="monthlyClosingStatus">Sin datos</strong>
-        </div>
-      </div>
-
-      <div class="list-area" style="margin-top:16px;">
-        <div class="habit-item">
-          <div class="habit-title">Resumen del mes</div>
-          <div class="habit-text" id="monthlyClosingSummary">
-            Aquí aparecerá un resumen automático de tu mes.
-          </div>
-        </div>
-
-        <div class="habit-item">
-          <div class="habit-title">Categoría con más gasto</div>
-          <div class="habit-text" id="monthlyTopCategory">
-            Todavía no hay suficiente información.
-          </div>
-        </div>
-
-        <div class="habit-item">
-          <div class="habit-title">Recomendación para el próximo mes</div>
-          <div class="habit-text" id="monthlyClosingAdvice">
-            Aquí aparecerá una recomendación automática.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <article class="card premium-card">
-        <h2>Gestión de mes</h2>
-
-        <div class="form-actions">
-          <button id="closeMonthBtn" class="btn btn-primary" type="button">
-            Cerrar mes y empezar uno nuevo
-          </button>
-
-          <button id="downloadHistoryBtn" class="btn btn-outline" type="button">
-            Descargar historial mensual
-          </button>
-        </div>
-
-        <div class="soft-note">
-          Al cerrar el mes se guardará un resumen automático y se preparará el siguiente mes sin borrar tu historial archivado.
-        </div>
-      </article>
-
-      <article class="card premium-card">
-        <h2>Histórico mensual archivado</h2>
-        <div id="monthlyArchiveList" class="list-area">
-          <div class="empty-state">Todavía no has archivado ningún mes.</div>
-        </div>
-      </article>
-    </section>
-
-    <section class="card premium-card">
-      <h2>Evolución de meses archivados</h2>
-
-      <div class="chart-legend">
-        <span class="legend-item">
-          <span class="legend-color legend-real"></span>
-          Gasto total
-        </span>
-        <span class="legend-item">
-          <span class="legend-color legend-ideal"></span>
-          Ahorro real
-        </span>
-      </div>
-
-      <div id="archiveEvolutionChart" class="monthly-chart">
-        <div class="empty-state">Todavía no hay suficientes meses archivados.</div>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <article class="card premium-card">
-        <h2>Distribución por categorías</h2>
-        <div id="categorySummary" class="category-summary"></div>
-      </article>
-
-      <article class="card premium-card">
-        <h2>Historial de gastos variables del mes</h2>
-        <div id="variableExpensesList" class="list-area"></div>
-      </article>
+      <article class="card premium-card"><h2>Histórico mensual archivado</h2><div id="monthlyArchiveList" class="list-area"></div></article>
     </section>
 
     <section class="card premium-card">
       <h2>Qué incluye esta versión</h2>
-
       <div class="features-grid">
-        <div class="feature-item">Ingresos mensuales</div>
-        <div class="feature-item">Objetivo de ahorro</div>
-        <div class="feature-item">Gastos fijos editables</div>
-        <div class="feature-item">Gastos variables editables</div>
-        <div class="feature-item">Presupuesto variable automático</div>
-        <div class="feature-item">Cálculo de gasto diario ideal</div>
-        <div class="feature-item">Hoy te queda gastar</div>
-        <div class="feature-item">Semáforo financiero</div>
-        <div class="feature-item">Predicción a final de mes</div>
-        <div class="feature-item">Detección de fugas</div>
-        <div class="feature-item">Gasto necesario vs impulsivo</div>
-        <div class="feature-item">Días al ritmo actual</div>
-        <div class="feature-item">Gráfico visual mensual</div>
-        <div class="feature-item">Predicción a 3 meses</div>
-        <div class="feature-item">Hábitos financieros detectados</div>
-        <div class="feature-item">Revisión semanal automática</div>
-        <div class="feature-item">Recordatorio de mitad de mes</div>
-        <div class="feature-item">Presupuesto por categorías</div>
-        <div class="feature-item">Objetivos de ahorro por porcentaje</div>
-        <div class="feature-item">Cierre mensual automático</div>
-        <div class="feature-item">Histórico mensual archivado</div>
-        <div class="feature-item">Evolución de varios meses</div>
-        <div class="feature-item">Exportar CSV</div>
-        <div class="feature-item">Copia de seguridad JSON</div>
-        <div class="feature-item">Instalable como app</div>
+        <div class="feature-item">Guardado automático</div><div class="feature-item">Gasto diario recomendado</div><div class="feature-item">Gastos fijos</div><div class="feature-item">Gastos variables</div><div class="feature-item">Semáforo financiero</div><div class="feature-item">Predicción mensual</div><div class="feature-item">Categorías</div><div class="feature-item">Gráfico mensual</div><div class="feature-item">Objetivos de ahorro</div><div class="feature-item">Exportar CSV</div><div class="feature-item">Copia JSON</div><div class="feature-item">Uso en móvil</div>
       </div>
     </section>
-
   </main>
 
-  <script src="script.js"></script>
+  <div id="toast" class="toast">Datos guardados</div>
+
+  <script>
+    const STORAGE_KEY = "ana_finanzas_app_v1";
+
+    const categories = ["Comida", "Transporte", "Casa", "Salud", "Educación", "Ocio", "Ropa", "Belleza", "Familia", "Otros"];
+
+    let appData = {
+      month: "",
+      monthlyIncome: 0,
+      savingsGoal: 0,
+      fixedExpenses: [],
+      variableExpenses: [],
+      categoryBudgets: {},
+      savingsTargets: [],
+      monthlyArchive: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(n) || 0);
+    const num = (v) => Number(String(v || "").replace(",", ".")) || 0;
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function currentMonthISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+    }
+
+    function daysInSelectedMonth() {
+      const [y, m] = (appData.month || currentMonthISO()).split("-").map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+
+    function currentDayInMonth() {
+      const now = new Date();
+      const selected = appData.month || currentMonthISO();
+      const actual = currentMonthISO();
+      const total = daysInSelectedMonth();
+      if (selected === actual) return Math.min(now.getDate(), total);
+      return total;
+    }
+
+    function remainingDaysIncludingToday() {
+      return Math.max(daysInSelectedMonth() - currentDayInMonth() + 1, 1);
+    }
+
+    function saveData(show = true) {
+      appData.month = $("month").value || currentMonthISO();
+      appData.monthlyIncome = num($("monthlyIncome").value);
+      appData.savingsGoal = num($("savingsGoal").value);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (show) showToast("Datos guardados automáticamente");
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) appData = { ...appData, ...JSON.parse(saved) };
+      } catch (e) {
+        console.error(e);
+        showToast("No se pudo cargar la copia guardada");
+      }
+      if (!appData.month) appData.month = currentMonthISO();
+      $("month").value = appData.month;
+      $("monthlyIncome").value = appData.monthlyIncome || "";
+      $("savingsGoal").value = appData.savingsGoal || "";
+      $("expenseDate").value = todayISO();
+    }
+
+    function showToast(text) {
+      const t = $("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => t.classList.remove("show"), 1300);
+    }
+
+    function totals() {
+      const fixed = appData.fixedExpenses.reduce((s, x) => s + num(x.amount), 0);
+      const variable = appData.variableExpenses.reduce((s, x) => s + num(x.amount), 0);
+      const variableBudget = appData.monthlyIncome - fixed - appData.savingsGoal;
+      const remaining = variableBudget - variable;
+      const daysPassed = currentDayInMonth();
+      const totalDays = daysInSelectedMonth();
+      const expectedSpent = variableBudget > 0 ? variableBudget * (daysPassed / totalDays) : 0;
+      const dailyIdeal = remaining / remainingDaysIncludingToday();
+      const realDailyAverage = daysPassed > 0 ? variable / daysPassed : 0;
+      const projectedSpend = realDailyAverage * totalDays;
+      const theoreticalSaving = appData.monthlyIncome - fixed - variable;
+      return { fixed, variable, variableBudget, remaining, daysPassed, totalDays, expectedSpent, dailyIdeal, realDailyAverage, projectedSpend, theoreticalSaving };
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderFixedExpenses();
+      renderVariableExpenses();
+      renderCategoryBudgets();
+      renderSavingsTargets();
+      renderArchive();
+      renderDashboard();
+      renderChart();
+      renderCategorySummary();
+    }
+
+    function renderCategories() {
+      ["expenseCategory", "budgetCategory"].forEach(id => {
+        const el = $(id);
+        const current = el.value;
+        el.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
+        if (current) el.value = current;
+      });
+    }
+
+    function renderDashboard() {
+      const t = totals();
+      $("variableBudget").textContent = money(t.variableBudget);
+      $("totalVariableSpent").textContent = money(t.variable);
+      $("expectedSpentText").textContent = `Deberías llevar ${money(t.expectedSpent)}`;
+      $("remainingVariable").textContent = money(t.remaining);
+      $("daysRemainingText").textContent = `Quedan ${remainingDaysIncludingToday()} días`;
+      $("dailyRecommended").textContent = money(Math.max(t.dailyIdeal, 0));
+      $("newDailyRecommendedText").textContent = `Ajustado desde hoy: ${money(Math.max(t.dailyIdeal, 0))}`;
+      $("todayRemaining").textContent = money(Math.max(t.dailyIdeal, 0));
+      $("totalFixed").textContent = money(t.fixed);
+      $("differenceVsExpected").textContent = money(t.expectedSpent - t.variable);
+      $("realDailyAverage").textContent = money(t.realDailyAverage);
+      $("goalAmount").textContent = money(appData.savingsGoal);
+      $("currentTheoreticalSaving").textContent = money(t.theoreticalSaving);
+      $("projectedMonthSpend").textContent = money(t.projectedSpend);
+      $("monthlyClosingIncome").textContent = money(appData.monthlyIncome);
+      $("monthlyClosingSpent").textContent = money(t.fixed + t.variable);
+      $("monthlyClosingSaved").textContent = money(t.theoreticalSaving);
+
+      const savingsPct = appData.savingsGoal > 0 ? Math.max(0, Math.min(100, (t.theoreticalSaving / appData.savingsGoal) * 100)) : 0;
+      $("savingsProgressBar").style.width = `${savingsPct}%`;
+      $("savingsProgressText").textContent = `Has cubierto aproximadamente el ${Math.round(savingsPct)}% de tu objetivo.`;
+
+      const daysAtCurrent = t.realDailyAverage > 0 ? Math.floor(Math.max(t.remaining, 0) / t.realDailyAverage) : "Sin datos";
+      $("projectedDaysLeft").textContent = typeof daysAtCurrent === "number" ? `${daysAtCurrent} días` : daysAtCurrent;
+
+      const necessary = appData.variableExpenses.filter(x => x.type === "necesario").reduce((s,x)=>s+num(x.amount),0);
+      const impulsive = appData.variableExpenses.filter(x => x.type === "impulsivo").reduce((s,x)=>s+num(x.amount),0);
+      const totalVar = necessary + impulsive;
+      $("necessarySpend").textContent = money(necessary);
+      $("impulsiveSpend").textContent = money(impulsive);
+      $("necessaryPercent").textContent = totalVar ? `${Math.round(necessary/totalVar*100)}%` : "0%";
+      $("impulsivePercent").textContent = totalVar ? `${Math.round(impulsive/totalVar*100)}%` : "0%";
+      $("spendTypeConclusion").textContent = totalVar === 0 ? "Todavía no hay gastos variables." : impulsive > necessary * 0.35 ? "Hay una proporción relevante de gasto impulsivo. Merece revisar pequeñas fugas." : "Tu gasto parece bastante consciente.";
+
+      const alert = $("mainAlert");
+      alert.className = "alert";
+      if (!appData.monthlyIncome) {
+        $("mainAlertTitle").textContent = "Empieza registrando tus ingresos";
+        $("mainAlertText").textContent = "Cuando introduzcas ingresos, gastos fijos y ahorro, calcularé tu gasto diario recomendado.";
+        alert.classList.add("alert-warning");
+        $("trafficLightText").textContent = "🟡 Sin datos";
+      } else if (t.remaining < 0) {
+        $("mainAlertTitle").textContent = "Te has pasado del presupuesto variable";
+        $("mainAlertText").textContent = `Ahora mismo el saldo variable está en ${money(t.remaining)}. Toca ajustar gastos no esenciales.`;
+        alert.classList.add("alert-danger");
+        $("trafficLightText").textContent = "🔴 Ajustar";
+      } else if (t.variable > t.expectedSpent * 1.12 && t.expectedSpent > 0) {
+        $("mainAlertTitle").textContent = "Vas algo por encima del ritmo previsto";
+        $("mainAlertText").textContent = `Tu gasto diario recomendado desde hoy sería ${money(Math.max(t.dailyIdeal,0))}.`;
+        alert.classList.add("alert-warning");
+        $("trafficLightText").textContent = "🟡 Cuidado";
+      } else {
+        $("mainAlertTitle").textContent = "Vas bien";
+        $("mainAlertText").textContent = `Tu ritmo está controlado. Desde hoy podrías gastar aproximadamente ${money(Math.max(t.dailyIdeal,0))} al día.`;
+        alert.classList.add("alert-success");
+        $("trafficLightText").textContent = "🟢 Vas bien";
+      }
+
+      const projectedResult = appData.monthlyIncome - t.fixed - t.projectedSpend;
+      $("projectedMonthResult").textContent = appData.variableExpenses.length ? money(projectedResult) : "Sin datos";
+      $("projectedMonthNote").textContent = appData.variableExpenses.length ? `Si mantienes este ritmo, terminarías con un ahorro aproximado de ${money(projectedResult)} antes de otros ajustes.` : "Aún no hay suficientes gastos para una predicción fiable.";
+      $("monthlyClosingStatus").textContent = t.theoreticalSaving >= appData.savingsGoal ? "Objetivo cubierto" : "Objetivo pendiente";
+      $("dailyExplanation").textContent = `Fórmula: ingresos ${money(appData.monthlyIncome)} - fijos ${money(t.fixed)} - ahorro ${money(appData.savingsGoal)} - variables ${money(t.variable)} = ${money(t.remaining)} restantes.`;
+    }
+
+    function renderFixedExpenses() {
+      const box = $("fixedExpensesList");
+      if (!appData.fixedExpenses.length) { box.innerHTML = `<div class="empty-state">Aún no has añadido gastos fijos.</div>`; return; }
+      box.innerHTML = appData.fixedExpenses.map(x => `
+        <div class="list-item">
+          <div><div class="item-title">${escapeHtml(x.name)}</div><div class="item-meta">Gasto fijo mensual</div></div>
+          <div class="item-actions"><strong>${money(x.amount)}</strong><button class="mini-btn" onclick="deleteFixed('${x.id}')">Eliminar</button></div>
+        </div>`).join("");
+    }
+
+    function renderVariableExpenses() {
+      const box = $("variableExpensesList");
+      if (!appData.variableExpenses.length) { box.innerHTML = `<div class="empty-state">Todavía no has anotado gastos variables.</div>`; return; }
+      box.innerHTML = [...appData.variableExpenses].sort((a,b)=>b.date.localeCompare(a.date)).map(x => `
+        <div class="list-item">
+          <div><div class="item-title">${escapeHtml(x.concept)}</div><div class="item-meta">${x.date} · ${escapeHtml(x.category)} · ${x.type} · necesidad ${x.needLevel}${x.notes ? " · " + escapeHtml(x.notes) : ""}</div></div>
+          <div class="item-actions"><strong>${money(x.amount)}</strong><button class="mini-btn" onclick="deleteVariable('${x.id}')">Eliminar</button></div>
+        </div>`).join("");
+    }
+
+    function renderCategoryBudgets() {
+      const box = $("categoryBudgetList");
+      const entries = Object.entries(appData.categoryBudgets || {}).filter(([,v]) => num(v) > 0);
+      if (!entries.length) { box.innerHTML = `<div class="empty-state">Todavía no has definido presupuestos por categoría.</div>`; return; }
+      box.innerHTML = entries.map(([cat, amount]) => `<div class="list-item"><div><div class="item-title">${cat}</div><div class="item-meta">Presupuesto asignado</div></div><div class="item-actions"><strong>${money(amount)}</strong><button class="mini-btn" onclick="deleteCategoryBudget('${cat}')">Eliminar</button></div></div>`).join("");
+    }
+
+    function renderSavingsTargets() {
+      const box = $("savingsTargetsList");
+      if (!appData.savingsTargets.length) { box.innerHTML = `<div class="empty-state">Todavía no has creado objetivos de ahorro.</div>`; return; }
+      box.innerHTML = appData.savingsTargets.map(x => {
+        const pct = x.amount > 0 ? Math.min(100, Math.round(num(x.saved)/num(x.amount)*100)) : 0;
+        return `<div class="list-item"><div><div class="item-title">${escapeHtml(x.name)}</div><div class="item-meta">${money(x.saved)} de ${money(x.amount)} · ${pct}% ${x.deadline ? "· " + x.deadline : ""}</div></div><div class="item-actions"><button class="mini-btn" onclick="deleteTarget('${x.id}')">Eliminar</button></div></div>`;
+      }).join("");
+    }
+
+    function renderArchive() {
+      const box = $("monthlyArchiveList");
+      if (!appData.monthlyArchive.length) { box.innerHTML = `<div class="empty-state">Todavía no has archivado ningún mes.</div>`; return; }
+      box.innerHTML = appData.monthlyArchive.map(x => `<div class="list-item"><div><div class="item-title">${x.month}</div><div class="item-meta">Ingresos ${money(x.income)} · Gasto total ${money(x.totalSpent)} · Ahorro real ${money(x.realSaving)}</div></div></div>`).join("");
+    }
+
+    function renderChart() {
+      const chart = $("monthlyChart");
+      if (!appData.variableExpenses.length) { chart.innerHTML = `<div class="empty-state">Añade gastos para ver el gráfico mensual.</div>`; return; }
+      const days = daysInSelectedMonth();
+      const daily = Array.from({length: days}, () => 0);
+      appData.variableExpenses.forEach(x => {
+        const d = Number((x.date || "").slice(8,10));
+        if (d >= 1 && d <= days) daily[d-1] += num(x.amount);
+      });
+      const max = Math.max(...daily, 1);
+      chart.innerHTML = daily.map((v,i) => `<div class="day-col" title="Día ${i+1}: ${money(v)}"><div class="day-bar" style="height:${Math.max(2, v/max*140)}px"></div><div class="day-label">${i+1}</div></div>`).join("");
+    }
+
+    function renderCategorySummary() {
+      const box = $("categorySummary");
+      if (!appData.variableExpenses.length) { box.innerHTML = `<div class="empty-state">Añade gastos variables para ver el resumen por categorías.</div>`; return; }
+      const map = {};
+      appData.variableExpenses.forEach(x => map[x.category] = (map[x.category] || 0) + num(x.amount));
+      const max = Math.max(...Object.values(map), 1);
+      box.innerHTML = Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([cat, amount]) => `<div class="bar-row"><strong>${cat}</strong><div class="bar-track"><div class="bar-fill" style="width:${amount/max*100}%"></div></div><span>${money(amount)}</span></div>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]));
+    }
+
+    function deleteFixed(id) { appData.fixedExpenses = appData.fixedExpenses.filter(x => x.id !== id); saveData(false); renderAll(); }
+    function deleteVariable(id) { appData.variableExpenses = appData.variableExpenses.filter(x => x.id !== id); saveData(false); renderAll(); }
+    function deleteCategoryBudget(cat) { delete appData.categoryBudgets[cat]; saveData(false); renderAll(); }
+    function deleteTarget(id) { appData.savingsTargets = appData.savingsTargets.filter(x => x.id !== id); saveData(false); renderAll(); }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadData();
+      renderAll();
+
+      ["month", "monthlyIncome", "savingsGoal"].forEach(id => $(id).addEventListener("input", () => { saveData(false); renderAll(); }));
+
+      $("fixedExpenseForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = $("fixedName").value.trim();
+        const amount = num($("fixedAmount").value);
+        if (!name || amount <= 0) return showToast("Añade concepto y cantidad");
+        appData.fixedExpenses.push({ id: uid(), name, amount });
+        $("fixedName").value = ""; $("fixedAmount").value = "";
+        saveData(); renderAll();
+      });
+
+      $("fixedClearBtn").addEventListener("click", () => { $("fixedName").value = ""; $("fixedAmount").value = ""; });
+
+      $("variableExpenseForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const concept = $("expenseConcept").value.trim();
+        const amount = num($("expenseAmount").value);
+        if (!concept || amount <= 0) return showToast("Añade concepto y cantidad");
+        appData.variableExpenses.push({
+          id: uid(), concept, amount,
+          category: $("expenseCategory").value,
+          date: $("expenseDate").value || todayISO(),
+          type: $("expenseType").value,
+          needLevel: $("expenseNeedLevel").value,
+          notes: $("expenseNotes").value.trim()
+        });
+        $("expenseConcept").value = ""; $("expenseAmount").value = ""; $("expenseNotes").value = ""; $("expenseDate").value = todayISO();
+        saveData(); renderAll();
+      });
+
+      $("variableClearBtn").addEventListener("click", () => { $("expenseConcept").value = ""; $("expenseAmount").value = ""; $("expenseNotes").value = ""; });
+
+      $("categoryBudgetForm").addEventListener("submit", e => {
+        e.preventDefault();
+        appData.categoryBudgets[$("budgetCategory").value] = num($("budgetAmount").value);
+        $("budgetAmount").value = "";
+        saveData(); renderAll();
+      });
+      $("categoryBudgetClearBtn").addEventListener("click", () => $("budgetAmount").value = "");
+
+      $("savingsTargetForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = $("targetName").value.trim();
+        const amount = num($("targetAmount").value);
+        if (!name || amount <= 0) return showToast("Añade meta y cantidad");
+        appData.savingsTargets.push({ id: uid(), name, amount, saved: num($("targetSaved").value), deadline: $("targetDeadline").value });
+        ["targetName", "targetAmount", "targetSaved", "targetDeadline"].forEach(id => $(id).value = "");
+        saveData(); renderAll();
+      });
+      $("savingsTargetClearBtn").addEventListener("click", () => ["targetName", "targetAmount", "targetSaved", "targetDeadline"].forEach(id => $(id).value = ""));
+
+      $("resetAllBtn").addEventListener("click", () => {
+        if (!confirm("¿Seguro que quieres borrar todos los datos guardados en este navegador?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+
+      $("exportJsonBtn").addEventListener("click", () => downloadFile(`copia-finanzas-${appData.month || currentMonthISO()}.json`, JSON.stringify(appData, null, 2), "application/json"));
+
+      $("importJsonBtn").addEventListener("click", () => $("importJsonFile").click());
+      $("importJsonFile").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            appData = { ...appData, ...JSON.parse(reader.result) };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            loadData(); renderAll(); showToast("Copia importada");
+          } catch { showToast("El archivo JSON no es válido"); }
+        };
+        reader.readAsText(file);
+      });
+
+      $("exportCsvBtn").addEventListener("click", () => {
+        const rows = [["fecha","concepto","categoria","tipo","necesidad","cantidad","notas"]];
+        appData.variableExpenses.forEach(x => rows.push([x.date, x.concept, x.category, x.type, x.needLevel, x.amount, x.notes || ""]));
+        const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+        downloadFile(`gastos-${appData.month || currentMonthISO()}.csv`, csv, "text/csv;charset=utf-8");
+      });
+
+      $("downloadHistoryBtn").addEventListener("click", () => downloadFile("historial-financiero.json", JSON.stringify(appData.monthlyArchive, null, 2), "application/json"));
+
+      $("closeMonthBtn").addEventListener("click", () => {
+        const t = totals();
+        appData.monthlyArchive.unshift({ month: appData.month, income: appData.monthlyIncome, fixed: t.fixed, variable: t.variable, totalSpent: t.fixed + t.variable, realSaving: t.theoreticalSaving, closedAt: new Date().toISOString() });
+        const [y,m] = appData.month.split("-").map(Number);
+        const next = new Date(y, m, 1);
+        appData.month = `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,"0")}`;
+        appData.variableExpenses = [];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        loadData(); renderAll(); showToast("Mes archivado");
+      });
+    });
+  </script>
 </body>
 </html>
